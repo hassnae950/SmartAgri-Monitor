@@ -18,5 +18,23 @@ services:
       timeout: 5s
       retries: 10
 
+  data-collection:
+    build: ./data-collection-service
+    container_name: smartagri-data-collection
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg2://smartagri:smartagri_dev_pwd@postgres:5432/collection_db
+    ports:
+      - "8001:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
 volumes:
   pgdata:
