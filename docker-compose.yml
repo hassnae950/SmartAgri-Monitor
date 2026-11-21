@@ -4,16 +4,16 @@ services:
     container_name: smartagri-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: smartagri
-      POSTGRES_PASSWORD: smartagri_dev_pwd
+      POSTGRES_USER: ${POSTGRES_USER:?Definir POSTGRES_USER dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD dans .env}
       POSTGRES_DB: postgres
     ports:
-      - "5433:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./database/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U smartagri -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d postgres"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -23,9 +23,9 @@ services:
     container_name: smartagri-data-collection
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+psycopg2://smartagri:smartagri_dev_pwd@postgres:5432/collection_db
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/collection_db
     ports:
-      - "8001:8000"
+      - "${COLLECTION_PORT:-8001}:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -41,9 +41,9 @@ services:
     container_name: smartagri-alert
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+psycopg2://smartagri:smartagri_dev_pwd@postgres:5432/alert_db
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/alert_db
     ports:
-      - "8003:8000"
+      - "${ALERT_PORT:-8003}:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -59,11 +59,11 @@ services:
     container_name: smartagri-analysis
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+psycopg2://smartagri:smartagri_dev_pwd@postgres:5432/analysis_db
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/analysis_db
       COLLECTION_URL: http://data-collection:8000
       ALERT_URL: http://alert-service:8000
     ports:
-      - "8002:8000"
+      - "${ANALYSIS_PORT:-8002}:8000"
     depends_on:
       postgres:
         condition: service_healthy
