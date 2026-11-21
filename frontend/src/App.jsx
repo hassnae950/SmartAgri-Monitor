@@ -2,6 +2,8 @@ import ServiceStatus from './components/ServiceStatus'
 import PlotsOverview from './components/PlotsOverview'
 import AlertsPanel from './components/AlertsPanel'
 import TrendChart from './components/TrendChart'
+import AnalysisStatus from './components/AnalysisStatus'
+import ThresholdsPanel from './components/ThresholdsPanel'
 
 export default function App() {
   return (
@@ -16,6 +18,8 @@ export default function App() {
         <PlotsOverview />
         <AlertsPanel />
         <TrendChart />
+        <AnalysisStatus />
+        <ThresholdsPanel />
       </div>
     </div>
   )
