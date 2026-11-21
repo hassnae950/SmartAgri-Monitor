@@ -5,15 +5,28 @@ export const URLS = {
   alert: import.meta.env.VITE_ALERT_URL ?? 'http://localhost:8003',
 }
 
-// fetch JSON avec timeout (3 s par defaut) : leve une erreur si le service ne repond pas
-export async function getJSON(url, { timeoutMs = 3000 } = {}) {
+// Requete JSON avec timeout (3 s par defaut) : leve une erreur si le service ne repond pas
+async function request(url, { method = 'GET', body, timeoutMs = 3000 } = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const res = await fetch(url, { signal: controller.signal })
+    const res = await fetch(url, {
+      method,
+      signal: controller.signal,
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return await res.json()
   } finally {
     clearTimeout(timer)
   }
+}
+
+export function getJSON(url, options = {}) {
+  return request(url, options)
+}
+
+export function sendJSON(url, method, body, options = {}) {
+  return request(url, { ...options, method, body })
 }

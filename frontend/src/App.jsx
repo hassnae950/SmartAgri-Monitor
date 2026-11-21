@@ -1,5 +1,6 @@
 import ServiceStatus from './components/ServiceStatus'
 import PlotsOverview from './components/PlotsOverview'
+import AlertsPanel from './components/AlertsPanel'
 import TrendChart from './components/TrendChart'
 
 export default function App() {
@@ -13,6 +14,7 @@ export default function App() {
       <div className="space-y-8">
         <ServiceStatus />
         <PlotsOverview />
+        <AlertsPanel />
         <TrendChart />
       </div>
     </div>
