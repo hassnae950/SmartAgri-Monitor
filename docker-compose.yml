@@ -97,5 +97,16 @@ services:
       retries: 5
       start_period: 5s
 
+  sensor-simulator:
+    build: ./sensor-simulator
+    container_name: smartagri-simulator
+    restart: unless-stopped
+    environment:
+      COLLECTION_URL: http://data-collection:8000
+      INTERVAL_SECONDS: ${SIM_INTERVAL_SECONDS:-5}
+      ANOMALY_PROBABILITY: ${SIM_ANOMALY_PROBABILITY:-0.05}
+    depends_on:
+      data-collection:
+        condition: service_healthy
 volumes:
   pgdata:
