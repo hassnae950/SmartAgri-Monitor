@@ -1,5 +1,6 @@
 import ServiceStatus from './components/ServiceStatus'
 import PlotsOverview from './components/PlotsOverview'
+import TrendChart from './components/TrendChart'
 
 export default function App() {
   return (
@@ -12,6 +13,7 @@ export default function App() {
       <div className="space-y-8">
         <ServiceStatus />
         <PlotsOverview />
+        <TrendChart />
       </div>
     </div>
   )

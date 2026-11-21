@@ -2,15 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 
 // Appelle fetcher() tout de suite puis toutes les intervalMs.
 // En cas d'erreur on GARDE les dernieres donnees (data) et on remplit error.
-export function usePolling(fetcher, intervalMs = 5000) {
+// deps : valeurs qui, si elles changent, relancent immediatement un chargement
+// (ex. parcelle / capteur / fenetre choisis) et vident les anciennes donnees.
+export function usePolling(fetcher, intervalMs = 5000, deps = []) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [updatedAt, setUpdatedAt] = useState(null)
   const fetcherRef = useRef(fetcher)
   fetcherRef.current = fetcher
+  const depsKey = JSON.stringify(deps)
 
   useEffect(() => {
     let cancelled = false
+    setData(null)
+    setError(null)
 
     async function run() {
       try {
@@ -30,7 +35,7 @@ export function usePolling(fetcher, intervalMs = 5000) {
       cancelled = true
       clearInterval(timer)
     }
-  }, [intervalMs])
+  }, [intervalMs, depsKey])
 
   return { data, error, updatedAt }
 }
