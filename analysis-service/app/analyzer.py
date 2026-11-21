@@ -84,6 +84,8 @@ def send_alert(client, m, th):
 
     status["alert_up"] = True
     if r.status_code in (200, 201, 409):  # 200/409 = doublon deja enregistre
+        if (status["last_error"] or "").startswith("Alert"):
+            status["last_error"] = None
         return "ok"
     log.error("Alert refuse la mesure %s (HTTP %s)", m["id"], r.status_code)
     return "rejected"
@@ -107,6 +109,8 @@ def run_once(client):
             r.raise_for_status()
             measurements = r.json()
             status["collection_up"] = True
+            if (status["last_error"] or "").startswith("Collection"):
+                status["last_error"] = None
         except httpx.HTTPError as e:
             status["collection_up"] = False
             status["last_error"] = f"Collection indisponible ({e.__class__.__name__})"
