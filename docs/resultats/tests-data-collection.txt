@@ -1,0 +1,68 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 51 items
+
+tests/test_measurements_read.py::test_since_id_returns_only_newer_measurements_in_ascending_order PASSED [  1%]
+tests/test_measurements_read.py::test_since_id_beyond_last_id_returns_empty_list PASSED [  3%]
+tests/test_measurements_read.py::test_since_id_respects_limit PASSED     [  5%]
+tests/test_measurements_read.py::test_default_order_without_since_id_is_newest_first PASSED [  7%]
+tests/test_measurements_read.py::test_explicit_order_asc PASSED          [  9%]
+tests/test_measurements_read.py::test_filter_by_sensor_id PASSED         [ 11%]
+tests/test_measurements_read.py::test_filter_by_plot_id PASSED           [ 13%]
+tests/test_measurements_read.py::test_invalid_query_parameters_are_rejected[limit=0] PASSED [ 15%]
+tests/test_measurements_read.py::test_invalid_query_parameters_are_rejected[limit=1001] PASSED [ 17%]
+tests/test_measurements_read.py::test_invalid_query_parameters_are_rejected[since_id=-1] PASSED [ 19%]
+tests/test_measurements_read.py::test_invalid_query_parameters_are_rejected[order=sideways] PASSED [ 21%]
+tests/test_measurements_read.py::test_stats_min_max_avg_count PASSED     [ 23%]
+tests/test_measurements_read.py::test_stats_window_must_be_positive PASSED [ 25%]
+tests/test_measurements_read.py::test_health_is_ok_when_database_is_up PASSED [ 27%]
+tests/test_measurements_read.py::test_health_returns_503_when_database_is_down PASSED [ 29%]
+tests/test_measurements_read.py::test_post_measurement_returns_503_when_database_is_down PASSED [ 31%]
+tests/test_measurements_validation.py::test_valid_measurement_is_created PASSED [ 33%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[1--50.0-C] PASSED [ 35%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[1-80.0-C] PASSED [ 37%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[2-0.0-%] PASSED [ 39%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[2-100.0-%] PASSED [ 41%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[3-0.0-%] PASSED [ 43%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[3-100.0-%] PASSED [ 45%]
+tests/test_measurements_validation.py::test_abnormal_but_possible_temperature_is_accepted[48.0] PASSED [ 47%]
+tests/test_measurements_validation.py::test_abnormal_but_possible_temperature_is_accepted[55.0] PASSED [ 49%]
+tests/test_measurements_validation.py::test_abnormal_but_possible_temperature_is_accepted[-20.0] PASSED [ 50%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[1-80.1-C] PASSED [ 52%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[1--50.1-C] PASSED [ 54%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[1-1000.0-C] PASSED [ 56%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[2-150.0-%] PASSED [ 58%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[2--0.1-%] PASSED [ 60%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[3-100.1-%] PASSED [ 62%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[3--5.0-%] PASSED [ 64%]
+tests/test_measurements_validation.py::test_rejected_measurement_is_not_stored PASSED [ 66%]
+tests/test_measurements_validation.py::test_wrong_unit_is_rejected[1-%] PASSED [ 68%]
+tests/test_measurements_validation.py::test_wrong_unit_is_rejected[1-F] PASSED [ 70%]
+tests/test_measurements_validation.py::test_wrong_unit_is_rejected[2-C] PASSED [ 72%]
+tests/test_measurements_validation.py::test_wrong_unit_is_rejected[3-C] PASSED [ 74%]
+tests/test_measurements_validation.py::test_wrong_unit_is_rejected[3-mm] PASSED [ 76%]
+tests/test_measurements_validation.py::test_empty_unit_is_rejected PASSED [ 78%]
+tests/test_measurements_validation.py::test_unknown_sensor_returns_404 PASSED [ 80%]
+tests/test_measurements_validation.py::test_timestamp_far_in_the_future_is_rejected PASSED [ 82%]
+tests/test_measurements_validation.py::test_timestamp_slightly_in_the_future_is_accepted PASSED [ 84%]
+tests/test_measurements_validation.py::test_old_timestamp_is_accepted PASSED [ 86%]
+tests/test_measurements_validation.py::test_timestamp_without_timezone_is_treated_as_utc PASSED [ 88%]
+tests/test_measurements_validation.py::test_invalid_timestamp_is_rejected PASSED [ 90%]
+tests/test_measurements_validation.py::test_missing_field_is_rejected PASSED [ 92%]
+tests/test_measurements_validation.py::test_value_must_be_a_number PASSED [ 94%]
+tests/test_measurements_validation.py::test_nan_and_infinity_are_rejected[NaN] PASSED [ 96%]
+tests/test_measurements_validation.py::test_nan_and_infinity_are_rejected[Infinity] PASSED [ 98%]
+tests/test_measurements_validation.py::test_nan_and_infinity_are_rejected[-Infinity] PASSED [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:40
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 51 passed, 1 warning in 3.22s =========================

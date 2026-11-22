@@ -13,6 +13,8 @@ import os
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, select, text
@@ -33,6 +35,18 @@ origins = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:5173
 app.add_middleware(
     CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"]
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request, exc):
+    """Reponse 422 propre pour un JSON invalide.
+
+    Sans ce handler, une valeur NaN / Infinity dans le JSON provoquait une erreur 500 :
+    FastAPI recopie la valeur fautive ("input") dans la reponse, et NaN n'est pas
+    serialisable en JSON. On retire donc "input" et on garde le reste (champ, message).
+    """
+    errors = [{k: v for k, v in e.items() if k != "input"} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
 
 
 @app.exception_handler(OperationalError)
