@@ -1,4 +1,4 @@
-﻿# SmartAgri Monitor
+# SmartAgri Monitor
 
 Plateforme **distribuée** de supervision de données IoT pour l'agriculture intelligente.
 Des capteurs **simulés** (température, humidité de l'air, humidité du sol) alimentent plusieurs
@@ -200,8 +200,43 @@ SmartAgri-Monitor/
 
 ## Tests et performance
 
-À compléter (tests unitaires et d'intégration avec pytest, test de charge sur `POST /measurements`).
-Les scénarios de panne sont déjà documentés dans `docs/resultats/scenarios-de-panne.md`.
+### Tests
+
+Le projet est testé à quatre niveaux (**214 tests**). Chaque niveau prouve quelque chose de différent :
+
+| Niveau | Tests | Ce que ça prouve |
+|---|---|---|
+| Unitaires (3 services) | 158 (51 + 64 + 43) | La logique de chaque service, isolée de la base et du réseau |
+| Fonctionnels | 46 | Le contrat d'API de chaque service, sur la vraie stack Docker |
+| Intégration | 8 | La chaîne complète : mesure, Collection, Analysis, Alert |
+| Panne (chaos) | 2 | La tolérance aux pannes : arrêt d'Alert, arrêt de Collection |
+
+Prérequis : Docker Desktop démarré ; pour les niveaux 2 à 4, la stack lancée (`docker compose up -d`)
+et un environnement Python avec `pip install -r tests\requirements-test.txt`.
+
+    .\run-unit-tests.ps1                  (unitaires, exécutés dans Docker avec Python 3.12)
+    .\run-integration-tests.ps1           (fonctionnels + intégration)
+    .\run-integration-tests.ps1 -Chaos    (+ tests de panne : arrêtent de vrais conteneurs)
+
+Les résultats sont sauvegardés dans `docs/resultats/` (`tests-unitaires.txt`,
+`tests-fonctionnels-integration.txt`, `tests-chaos.txt`).
+
+À savoir :
+
+- Les tests fonctionnels et d'intégration sont en boîte noire : ils appellent les APIs par HTTP,
+  sans importer le code des services.
+- Les tests de panne sont exclus du `pytest` normal (marqueur `chaos`) ; ils redémarrent toujours
+  le conteneur arrêté, même en cas d'échec.
+- Les tests d'intégration supposent les seuils par défaut (voir la section Configuration), bornes incluses.
+- Les alertes créées par les tests sont résolues automatiquement. Pour repartir d'une base vide :
+  `docker compose down -v` puis `docker compose up -d`.
+
+Les scénarios de panne manuels sont documentés dans `docs/resultats/scenarios-de-panne.md` ;
+leur version automatisée correspond aux tests de panne ci-dessus.
+
+### Test de charge
+
+À compléter (test de charge sur `POST /measurements`).
 
 ## Limites connues
 
