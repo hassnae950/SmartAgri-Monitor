@@ -7,4 +7,4 @@ node_modules/
 dist/
 .pytest_cache/
 .idea/
-.vscode/
+.vscode/.pytest_cache/
