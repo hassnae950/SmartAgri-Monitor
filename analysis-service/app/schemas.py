@@ -2,7 +2,7 @@
 
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class SensorType(str, Enum):
@@ -18,8 +18,10 @@ class Severity(str, Enum):
 
 class ThresholdCreate(BaseModel):
     sensor_type: SensorType
-    min_value: float
-    max_value: float
+    # allow_inf_nan=False : un seuil NaN rendrait TOUTES les mesures anormales
+    # (les comparaisons avec NaN sont toujours fausses)
+    min_value: float = Field(allow_inf_nan=False)
+    max_value: float = Field(allow_inf_nan=False)
     severity: Severity
     plot_id: int | None = None  # None = seuil global (toutes les parcelles)
 
@@ -31,8 +33,8 @@ class ThresholdCreate(BaseModel):
 
 
 class ThresholdUpdate(BaseModel):
-    min_value: float | None = None
-    max_value: float | None = None
+    min_value: float | None = Field(default=None, allow_inf_nan=False)
+    max_value: float | None = Field(default=None, allow_inf_nan=False)
     severity: Severity | None = None
 
 

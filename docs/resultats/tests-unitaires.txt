@@ -1,0 +1,216 @@
+Tests unitaires SmartAgri Monitor - 2026-11-24 02:43
+
+########## data-collection-service ##########
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 51 items
+
+tests/test_measurements_read.py::test_since_id_returns_only_newer_measurements_in_ascending_order PASSED [  1%]
+tests/test_measurements_read.py::test_since_id_beyond_last_id_returns_empty_list PASSED [  3%]
+tests/test_measurements_read.py::test_since_id_respects_limit PASSED     [  5%]
+tests/test_measurements_read.py::test_default_order_without_since_id_is_newest_first PASSED [  7%]
+tests/test_measurements_read.py::test_explicit_order_asc PASSED          [  9%]
+tests/test_measurements_read.py::test_filter_by_sensor_id PASSED         [ 11%]
+tests/test_measurements_read.py::test_filter_by_plot_id PASSED           [ 13%]
+tests/test_measurements_read.py::test_invalid_query_parameters_are_rejected[limit=0] PASSED [ 15%]
+tests/test_measurements_read.py::test_invalid_query_parameters_are_rejected[limit=1001] PASSED [ 17%]
+tests/test_measurements_read.py::test_invalid_query_parameters_are_rejected[since_id=-1] PASSED [ 19%]
+tests/test_measurements_read.py::test_invalid_query_parameters_are_rejected[order=sideways] PASSED [ 21%]
+tests/test_measurements_read.py::test_stats_min_max_avg_count PASSED     [ 23%]
+tests/test_measurements_read.py::test_stats_window_must_be_positive PASSED [ 25%]
+tests/test_measurements_read.py::test_health_is_ok_when_database_is_up PASSED [ 27%]
+tests/test_measurements_read.py::test_health_returns_503_when_database_is_down PASSED [ 29%]
+tests/test_measurements_read.py::test_post_measurement_returns_503_when_database_is_down PASSED [ 31%]
+tests/test_measurements_validation.py::test_valid_measurement_is_created PASSED [ 33%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[1--50.0-C] PASSED [ 35%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[1-80.0-C] PASSED [ 37%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[2-0.0-%] PASSED [ 39%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[2-100.0-%] PASSED [ 41%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[3-0.0-%] PASSED [ 43%]
+tests/test_measurements_validation.py::test_boundary_values_are_accepted[3-100.0-%] PASSED [ 45%]
+tests/test_measurements_validation.py::test_abnormal_but_possible_temperature_is_accepted[48.0] PASSED [ 47%]
+tests/test_measurements_validation.py::test_abnormal_but_possible_temperature_is_accepted[55.0] PASSED [ 49%]
+tests/test_measurements_validation.py::test_abnormal_but_possible_temperature_is_accepted[-20.0] PASSED [ 50%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[1-80.1-C] PASSED [ 52%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[1--50.1-C] PASSED [ 54%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[1-1000.0-C] PASSED [ 56%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[2-150.0-%] PASSED [ 58%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[2--0.1-%] PASSED [ 60%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[3-100.1-%] PASSED [ 62%]
+tests/test_measurements_validation.py::test_impossible_values_are_rejected[3--5.0-%] PASSED [ 64%]
+tests/test_measurements_validation.py::test_rejected_measurement_is_not_stored PASSED [ 66%]
+tests/test_measurements_validation.py::test_wrong_unit_is_rejected[1-%] PASSED [ 68%]
+tests/test_measurements_validation.py::test_wrong_unit_is_rejected[1-F] PASSED [ 70%]
+tests/test_measurements_validation.py::test_wrong_unit_is_rejected[2-C] PASSED [ 72%]
+tests/test_measurements_validation.py::test_wrong_unit_is_rejected[3-C] PASSED [ 74%]
+tests/test_measurements_validation.py::test_wrong_unit_is_rejected[3-mm] PASSED [ 76%]
+tests/test_measurements_validation.py::test_empty_unit_is_rejected PASSED [ 78%]
+tests/test_measurements_validation.py::test_unknown_sensor_returns_404 PASSED [ 80%]
+tests/test_measurements_validation.py::test_timestamp_far_in_the_future_is_rejected PASSED [ 82%]
+tests/test_measurements_validation.py::test_timestamp_slightly_in_the_future_is_accepted PASSED [ 84%]
+tests/test_measurements_validation.py::test_old_timestamp_is_accepted PASSED [ 86%]
+tests/test_measurements_validation.py::test_timestamp_without_timezone_is_treated_as_utc PASSED [ 88%]
+tests/test_measurements_validation.py::test_invalid_timestamp_is_rejected PASSED [ 90%]
+tests/test_measurements_validation.py::test_missing_field_is_rejected PASSED [ 92%]
+tests/test_measurements_validation.py::test_value_must_be_a_number PASSED [ 94%]
+tests/test_measurements_validation.py::test_nan_and_infinity_are_rejected[NaN] PASSED [ 96%]
+tests/test_measurements_validation.py::test_nan_and_infinity_are_rejected[Infinity] PASSED [ 98%]
+tests/test_measurements_validation.py::test_nan_and_infinity_are_rejected[-Infinity] PASSED [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:40
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 51 passed, 1 warning in 3.64s =========================
+
+########## analysis-service ##########
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 64 items
+
+tests/test_pick_threshold.py::test_global_threshold_is_used_when_plot_has_none PASSED [  1%]
+tests/test_pick_threshold.py::test_plot_specific_threshold_wins_over_global PASSED [  3%]
+tests/test_pick_threshold.py::test_priority_does_not_depend_on_list_order PASSED [  4%]
+tests/test_pick_threshold.py::test_threshold_of_another_plot_is_ignored PASSED [  6%]
+tests/test_pick_threshold.py::test_threshold_of_another_sensor_type_is_ignored PASSED [  7%]
+tests/test_pick_threshold.py::test_no_threshold_at_all_returns_none PASSED [  9%]
+tests/test_pick_threshold.py::test_only_other_plots_threshold_returns_none PASSED [ 10%]
+tests/test_run_once.py::test_normal_measurement_creates_no_alert_but_advances_cursor PASSED [ 12%]
+tests/test_run_once.py::test_anomaly_creates_exactly_one_alert_with_threshold_severity PASSED [ 14%]
+tests/test_run_once.py::test_humidity_anomaly_is_a_warning PASSED        [ 15%]
+tests/test_run_once.py::test_values_exactly_on_the_bounds_are_normal[5.0] PASSED [ 17%]
+tests/test_run_once.py::test_values_exactly_on_the_bounds_are_normal[40.0] PASSED [ 18%]
+tests/test_run_once.py::test_values_just_outside_the_bounds_are_anomalies[4.99] PASSED [ 20%]
+tests/test_run_once.py::test_values_just_outside_the_bounds_are_anomalies[40.01] PASSED [ 21%]
+tests/test_run_once.py::test_no_threshold_means_no_alert PASSED          [ 23%]
+tests/test_run_once.py::test_plot_threshold_overrides_global_in_detection PASSED [ 25%]
+tests/test_run_once.py::test_empty_collection_returns_zero_and_keeps_cursor PASSED [ 26%]
+tests/test_run_once.py::test_state_row_is_created_on_first_run PASSED    [ 28%]
+tests/test_run_once.py::test_analysis_resumes_from_saved_cursor_after_restart PASSED [ 29%]
+tests/test_run_once.py::test_batch_size_limits_one_cycle PASSED          [ 31%]
+tests/test_run_once.py::test_alert_down_blocks_cursor_just_before_faulty_measurement_then_catches_up PASSED [ 32%]
+tests/test_run_once.py::test_alert_server_error_is_treated_like_a_downtime PASSED [ 34%]
+tests/test_run_once.py::test_alert_rejection_does_not_block_the_cursor PASSED [ 35%]
+tests/test_run_once.py::test_collection_down_changes_nothing_and_recovers PASSED [ 37%]
+tests/test_run_once.py::test_replaying_the_same_measurements_never_duplicates_alerts PASSED [ 39%]
+tests/test_send_alert.py::test_payload_contains_everything_alert_service_needs PASSED [ 40%]
+tests/test_send_alert.py::test_message_says_too_high_above_max PASSED    [ 42%]
+tests/test_send_alert.py::test_message_says_too_low_below_min PASSED     [ 43%]
+tests/test_send_alert.py::test_http_status_is_translated_to_outcome[201-ok] PASSED [ 45%]
+tests/test_send_alert.py::test_http_status_is_translated_to_outcome[200-ok] PASSED [ 46%]
+tests/test_send_alert.py::test_http_status_is_translated_to_outcome[409-ok] PASSED [ 48%]
+tests/test_send_alert.py::test_http_status_is_translated_to_outcome[500-retry] PASSED [ 50%]
+tests/test_send_alert.py::test_http_status_is_translated_to_outcome[503-retry] PASSED [ 51%]
+tests/test_send_alert.py::test_http_status_is_translated_to_outcome[400-rejected] PASSED [ 53%]
+tests/test_send_alert.py::test_http_status_is_translated_to_outcome[422-rejected] PASSED [ 54%]
+tests/test_send_alert.py::test_network_error_means_retry_and_marks_alert_down[error0] PASSED [ 56%]
+tests/test_send_alert.py::test_network_error_means_retry_and_marks_alert_down[error1] PASSED [ 57%]
+tests/test_send_alert.py::test_successful_send_marks_alert_up_and_clears_alert_error PASSED [ 59%]
+tests/test_send_alert.py::test_successful_send_keeps_unrelated_error PASSED [ 60%]
+tests/test_thresholds_api.py::test_default_thresholds_are_listed PASSED  [ 62%]
+tests/test_thresholds_api.py::test_create_global_threshold PASSED        [ 64%]
+tests/test_thresholds_api.py::test_create_threshold_for_one_plot PASSED  [ 65%]
+tests/test_thresholds_api.py::test_min_must_be_lower_than_max[40-5] PASSED [ 67%]
+tests/test_thresholds_api.py::test_min_must_be_lower_than_max[10-10] PASSED [ 68%]
+tests/test_thresholds_api.py::test_invalid_threshold_fields_are_rejected[patch0] PASSED [ 70%]
+tests/test_thresholds_api.py::test_invalid_threshold_fields_are_rejected[patch1] PASSED [ 71%]
+tests/test_thresholds_api.py::test_invalid_threshold_fields_are_rejected[patch2] PASSED [ 73%]
+tests/test_thresholds_api.py::test_missing_field_is_rejected PASSED      [ 75%]
+tests/test_thresholds_api.py::test_nan_and_infinity_thresholds_are_rejected[NaN-min_value] PASSED [ 76%]
+tests/test_thresholds_api.py::test_nan_and_infinity_thresholds_are_rejected[NaN-max_value] PASSED [ 78%]
+tests/test_thresholds_api.py::test_nan_and_infinity_thresholds_are_rejected[Infinity-min_value] PASSED [ 79%]
+tests/test_thresholds_api.py::test_nan_and_infinity_thresholds_are_rejected[Infinity-max_value] PASSED [ 81%]
+tests/test_thresholds_api.py::test_nan_and_infinity_thresholds_are_rejected[-Infinity-min_value] PASSED [ 82%]
+tests/test_thresholds_api.py::test_nan_and_infinity_thresholds_are_rejected[-Infinity-max_value] PASSED [ 84%]
+tests/test_thresholds_api.py::test_update_only_max_value PASSED          [ 85%]
+tests/test_thresholds_api.py::test_update_severity PASSED                [ 87%]
+tests/test_thresholds_api.py::test_update_with_min_above_max_is_rejected_and_nothing_changes PASSED [ 89%]
+tests/test_thresholds_api.py::test_update_unknown_threshold_returns_404 PASSED [ 90%]
+tests/test_thresholds_api.py::test_update_with_nan_is_rejected[min_value] PASSED [ 92%]
+tests/test_thresholds_api.py::test_update_with_nan_is_rejected[max_value] PASSED [ 93%]
+tests/test_thresholds_api.py::test_status_exposes_cursor_and_counters PASSED [ 95%]
+tests/test_thresholds_api.py::test_status_cursor_is_zero_before_first_run PASSED [ 96%]
+tests/test_thresholds_api.py::test_health_ok PASSED                      [ 98%]
+tests/test_thresholds_api.py::test_api_returns_503_when_database_is_down PASSED [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:40
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 64 passed, 1 warning in 3.26s =========================
+
+########## alert-service ##########
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 43 items
+
+tests/test_alerts_create.py::test_create_alert PASSED                    [  2%]
+tests/test_alerts_create.py::test_same_measurement_twice_returns_200_and_same_alert PASSED [  4%]
+tests/test_alerts_create.py::test_replay_creates_no_duplicate PASSED     [  6%]
+tests/test_alerts_create.py::test_resend_does_not_overwrite_the_existing_alert PASSED [  9%]
+tests/test_alerts_create.py::test_resend_of_a_resolved_alert_does_not_reopen_it PASSED [ 11%]
+tests/test_alerts_create.py::test_different_measurements_create_different_alerts PASSED [ 13%]
+tests/test_alerts_create.py::test_concurrent_duplicate_is_handled_by_the_unique_constraint PASSED [ 16%]
+tests/test_alerts_create.py::test_missing_field_is_rejected[plot_id] PASSED [ 18%]
+tests/test_alerts_create.py::test_missing_field_is_rejected[sensor_id] PASSED [ 20%]
+tests/test_alerts_create.py::test_missing_field_is_rejected[threshold_id] PASSED [ 23%]
+tests/test_alerts_create.py::test_missing_field_is_rejected[measurement_id] PASSED [ 25%]
+tests/test_alerts_create.py::test_missing_field_is_rejected[measurement_value] PASSED [ 27%]
+tests/test_alerts_create.py::test_missing_field_is_rejected[severity] PASSED [ 30%]
+tests/test_alerts_create.py::test_missing_field_is_rejected[message] PASSED [ 32%]
+tests/test_alerts_create.py::test_invalid_field_is_rejected[patch0] PASSED [ 34%]
+tests/test_alerts_create.py::test_invalid_field_is_rejected[patch1] PASSED [ 37%]
+tests/test_alerts_create.py::test_invalid_field_is_rejected[patch2] PASSED [ 39%]
+tests/test_alerts_create.py::test_invalid_field_is_rejected[patch3] PASSED [ 41%]
+tests/test_alerts_create.py::test_nan_and_infinity_values_are_rejected[NaN] PASSED [ 44%]
+tests/test_alerts_create.py::test_nan_and_infinity_values_are_rejected[Infinity] PASSED [ 46%]
+tests/test_alerts_create.py::test_nan_and_infinity_values_are_rejected[-Infinity] PASSED [ 48%]
+tests/test_alerts_read.py::test_empty_list PASSED                        [ 51%]
+tests/test_alerts_read.py::test_most_recent_alert_comes_first PASSED     [ 53%]
+tests/test_alerts_read.py::test_filter_by_status PASSED                  [ 55%]
+tests/test_alerts_read.py::test_filter_by_severity PASSED                [ 58%]
+tests/test_alerts_read.py::test_filter_by_plot PASSED                    [ 60%]
+tests/test_alerts_read.py::test_filters_can_be_combined PASSED           [ 62%]
+tests/test_alerts_read.py::test_pagination PASSED                        [ 65%]
+tests/test_alerts_read.py::test_invalid_query_parameters_are_rejected[limit=0] PASSED [ 67%]
+tests/test_alerts_read.py::test_invalid_query_parameters_are_rejected[limit=501] PASSED [ 69%]
+tests/test_alerts_read.py::test_invalid_query_parameters_are_rejected[offset=-1] PASSED [ 72%]
+tests/test_alerts_read.py::test_invalid_query_parameters_are_rejected[status=DONE] PASSED [ 74%]
+tests/test_alerts_read.py::test_invalid_query_parameters_are_rejected[severity=URGENT] PASSED [ 76%]
+tests/test_alerts_read.py::test_get_one_alert PASSED                     [ 79%]
+tests/test_alerts_read.py::test_get_unknown_alert_returns_404 PASSED     [ 81%]
+tests/test_alerts_read.py::test_resolve_alert PASSED                     [ 83%]
+tests/test_alerts_read.py::test_resolve_is_idempotent_and_keeps_first_resolution_date PASSED [ 86%]
+tests/test_alerts_read.py::test_resolve_unknown_alert_returns_404 PASSED [ 88%]
+tests/test_alerts_read.py::test_summary_on_empty_database PASSED         [ 90%]
+tests/test_alerts_read.py::test_summary_counts PASSED                    [ 93%]
+tests/test_alerts_read.py::test_summary_route_is_not_mistaken_for_an_alert_id PASSED [ 95%]
+tests/test_alerts_read.py::test_health_ok PASSED                         [ 97%]
+tests/test_alerts_read.py::test_api_returns_503_when_database_is_down PASSED [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:40
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 43 passed, 1 warning in 3.42s =========================

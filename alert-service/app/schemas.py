@@ -3,7 +3,7 @@
 from datetime import datetime
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Severity(str, Enum):
@@ -21,7 +21,8 @@ class AlertCreate(BaseModel):
     sensor_id: int
     threshold_id: int
     measurement_id: int
-    measurement_value: float
+    # NaN / Infinity refuses : non serialisables en JSON, ils feraient echouer GET /alerts (500)
+    measurement_value: float = Field(allow_inf_nan=False)
     severity: Severity
     message: str
 
