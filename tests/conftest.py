@@ -6,6 +6,8 @@ d'environnement.
 """
 
 import os
+import random
+import time
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -14,6 +16,7 @@ import pytest
 COLLECTION_URL = os.getenv("COLLECTION_URL", "http://localhost:8001").rstrip("/")
 ANALYSIS_URL = os.getenv("ANALYSIS_URL", "http://localhost:8002").rstrip("/")
 ALERT_URL = os.getenv("ALERT_URL", "http://localhost:8003").rstrip("/")
+STACK_WAIT_SECONDS = float(os.getenv("STACK_WAIT_SECONDS", "30"))
 
 # Jeu de donnees initial : 3 parcelles x 3 capteurs (ids 1 a 9).
 # Valeurs "normales" = dans les seuils par defaut (aucune alerte declenchee).
@@ -29,28 +32,51 @@ SENSORS = {
 }
 
 
+def _wait_for(name, url):
+    """Attend (jusqu'a STACK_WAIT_SECONDS) que GET /health reponde 200."""
+    deadline = time.monotonic() + STACK_WAIT_SECONDS
+    last = "aucune reponse"
+    while time.monotonic() < deadline:
+        try:
+            r = httpx.get(f"{url}/health", timeout=3.0)
+            if r.status_code == 200:
+                return
+            last = f"HTTP {r.status_code}"
+        except httpx.HTTPError as e:
+            last = e.__class__.__name__
+        time.sleep(1.0)
+    pytest.exit(
+        f"{name} ne repond pas sur {url} apres {STACK_WAIT_SECONDS:.0f} s ({last}). "
+        "Lance la stack : docker compose up -d (puis verifie docker compose ps)",
+        returncode=2,
+    )
+
+
 @pytest.fixture(scope="session", autouse=True)
 def stack_up():
-    """Verifie que les 3 services repondent, sinon arrete avec un message clair."""
     for name, url in [
         ("Data Collection", COLLECTION_URL),
         ("Analysis", ANALYSIS_URL),
         ("Alert", ALERT_URL),
     ]:
-        try:
-            r = httpx.get(f"{url}/health", timeout=3.0)
-            r.raise_for_status()
-        except httpx.HTTPError as e:
-            pytest.exit(
-                f"{name} ne repond pas sur {url} ({e.__class__.__name__}). "
-                "Lance d'abord la stack : docker compose up -d",
-                returncode=2,
-            )
+        _wait_for(name, url)
 
 
 @pytest.fixture(scope="session")
 def collection():
     with httpx.Client(base_url=COLLECTION_URL, timeout=5.0) as client:
+        yield client
+
+
+@pytest.fixture(scope="session")
+def alert():
+    with httpx.Client(base_url=ALERT_URL, timeout=5.0) as client:
+        yield client
+
+
+@pytest.fixture(scope="session")
+def analysis():
+    with httpx.Client(base_url=ANALYSIS_URL, timeout=5.0) as client:
         yield client
 
 
@@ -74,3 +100,34 @@ def post_measurement(collection):
         return collection.post("/measurements", json=body)
 
     return _post
+
+
+@pytest.fixture
+def make_alert(alert):
+    """Cree une alerte de test (measurement_id aleatoire) et la RESOUT en fin de test.
+
+    Retourne (reponse, corps_envoye). Passer measurement_id=... pour renvoyer
+    la meme mesure (test d'idempotence).
+    """
+    created = []
+
+    def _make(severity="WARNING", plot_id=1, value=55.0, measurement_id=None):
+        mid = measurement_id or random.randint(1_000_000_000, 2_000_000_000)
+        body = {
+            "plot_id": plot_id,
+            "sensor_id": 1,
+            "threshold_id": 1,
+            "measurement_id": mid,
+            "measurement_value": value,
+            "severity": severity,
+            "message": "TEST pytest - alerte de test",
+        }
+        r = alert.post("/alerts", json=body)
+        if r.status_code in (200, 201):
+            created.append(r.json()["id"])
+        return r, body
+
+    yield _make
+
+    for alert_id in created:
+        alert.patch(f"/alerts/{alert_id}/resolve")
