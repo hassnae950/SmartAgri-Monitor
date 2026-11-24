@@ -1,0 +1,15 @@
+Tests de panne (chaos) - 2026-11-24 11:00
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- c:\Users\MON PC\Desktop\BI\SD\Projet\SmartAgri-Monitor\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\MON PC\Desktop\BI\SD\Projet\SmartAgri-Monitor
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 56 items / 54 deselected / 2 selected
+
+tests/integration/test_chaos.py::test_alert_outage_no_loss_and_exactly_once PASSED [ 50%]
+tests/integration/test_chaos.py::test_collection_outage_buffering_and_recovery PASSED [100%]
+
+====================== 2 passed, 54 deselected in 32.31s ======================

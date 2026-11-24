@@ -1,0 +1,67 @@
+Tests fonctionnels et integration (stack Docker) - 2026-11-24 11:00
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- c:\Users\MON PC\Desktop\BI\SD\Projet\SmartAgri-Monitor\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\MON PC\Desktop\BI\SD\Projet\SmartAgri-Monitor
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 56 items / 2 deselected / 54 selected
+
+tests/functional/test_alert_api.py::test_health PASSED                   [  1%]
+tests/functional/test_alert_api.py::test_create_then_resend_is_idempotent PASSED [  3%]
+tests/functional/test_alert_api.py::test_invalid_severity_gives_422 PASSED [  5%]
+tests/functional/test_alert_api.py::test_nan_and_infinity_give_422_not_500[NaN] PASSED [  7%]
+tests/functional/test_alert_api.py::test_nan_and_infinity_give_422_not_500[Infinity] PASSED [  9%]
+tests/functional/test_alert_api.py::test_nan_and_infinity_give_422_not_500[-Infinity] PASSED [ 11%]
+tests/functional/test_alert_api.py::test_resolve_flow_is_idempotent PASSED [ 12%]
+tests/functional/test_alert_api.py::test_get_unknown_alert_gives_404 PASSED [ 14%]
+tests/functional/test_alert_api.py::test_resolve_unknown_alert_gives_404 PASSED [ 16%]
+tests/functional/test_alert_api.py::test_filters_status_severity_plot PASSED [ 18%]
+tests/functional/test_alert_api.py::test_resolved_filter_contains_resolved_alert PASSED [ 20%]
+tests/functional/test_alert_api.py::test_summary_is_consistent PASSED    [ 22%]
+tests/functional/test_alert_api.py::test_invalid_query_parameters_give_422[limit-0] PASSED [ 24%]
+tests/functional/test_alert_api.py::test_invalid_query_parameters_give_422[limit-501] PASSED [ 25%]
+tests/functional/test_alert_api.py::test_invalid_query_parameters_give_422[status-invalide] PASSED [ 27%]
+tests/functional/test_alert_api.py::test_invalid_query_parameters_give_422[severite-invalide] PASSED [ 29%]
+tests/functional/test_analysis_api.py::test_health PASSED                [ 31%]
+tests/functional/test_analysis_api.py::test_status_contains_expected_keys PASSED [ 33%]
+tests/functional/test_analysis_api.py::test_default_global_thresholds_exist PASSED [ 35%]
+tests/functional/test_analysis_api.py::test_thresholds_are_well_formed PASSED [ 37%]
+tests/functional/test_analysis_api.py::test_create_threshold_min_not_below_max_gives_422[min-superieur-a-max] PASSED [ 38%]
+tests/functional/test_analysis_api.py::test_create_threshold_min_not_below_max_gives_422[min-egal-max] PASSED [ 40%]
+tests/functional/test_analysis_api.py::test_create_threshold_invalid_sensor_type_gives_422 PASSED [ 42%]
+tests/functional/test_analysis_api.py::test_create_threshold_nan_gives_422_not_500 PASSED [ 44%]
+tests/functional/test_analysis_api.py::test_update_unknown_threshold_gives_404 PASSED [ 46%]
+tests/functional/test_analysis_api.py::test_update_with_min_above_max_gives_422_and_changes_nothing PASSED [ 48%]
+tests/functional/test_analysis_api.py::test_update_with_same_value_is_accepted_and_unchanged PASSED [ 50%]
+tests/functional/test_analysis_api.py::test_update_nan_gives_422_not_500 PASSED [ 51%]
+tests/functional/test_collection_api.py::test_health PASSED              [ 53%]
+tests/functional/test_collection_api.py::test_post_valid_measurement PASSED [ 55%]
+tests/functional/test_collection_api.py::test_post_rejected[capteur-inconnu] PASSED [ 57%]
+tests/functional/test_collection_api.py::test_post_rejected[humidite-150] PASSED [ 59%]
+tests/functional/test_collection_api.py::test_post_rejected[temperature-95] PASSED [ 61%]
+tests/functional/test_collection_api.py::test_post_rejected[sol-negatif] PASSED [ 62%]
+tests/functional/test_collection_api.py::test_post_rejected[mauvaise-unite] PASSED [ 64%]
+tests/functional/test_collection_api.py::test_post_rejected[timestamp-futur] PASSED [ 66%]
+tests/functional/test_collection_api.py::test_post_nan_gives_422_not_500 PASSED [ 68%]
+tests/functional/test_collection_api.py::test_post_missing_field_gives_422 PASSED [ 70%]
+tests/functional/test_collection_api.py::test_latest_returns_one_measurement_per_sensor PASSED [ 72%]
+tests/functional/test_collection_api.py::test_latest_filtered_by_plot PASSED [ 74%]
+tests/functional/test_collection_api.py::test_default_order_is_descending PASSED [ 75%]
+tests/functional/test_collection_api.py::test_since_id_returns_increasing_ids_after_cursor PASSED [ 77%]
+tests/functional/test_collection_api.py::test_limit_out_of_range_gives_422[0] PASSED [ 79%]
+tests/functional/test_collection_api.py::test_limit_out_of_range_gives_422[1001] PASSED [ 81%]
+tests/functional/test_collection_api.py::test_stats_are_consistent PASSED [ 83%]
+tests/functional/test_collection_api.py::test_stats_minutes_zero_gives_422 PASSED [ 85%]
+tests/integration/test_pipeline.py::test_anomaly_produces_exactly_one_alert[temperature-77.7] PASSED [ 87%]
+tests/integration/test_pipeline.py::test_anomaly_produces_exactly_one_alert[temperature-moins-10] PASSED [ 88%]
+tests/integration/test_pipeline.py::test_anomaly_produces_exactly_one_alert[humidite-air-95] PASSED [ 90%]
+tests/integration/test_pipeline.py::test_anomaly_produces_exactly_one_alert[humidite-sol-5] PASSED [ 92%]
+tests/integration/test_pipeline.py::test_normal_or_boundary_value_produces_no_alert[normale] PASSED [ 94%]
+tests/integration/test_pipeline.py::test_normal_or_boundary_value_produces_no_alert[limite-haute-temperature] PASSED [ 96%]
+tests/integration/test_pipeline.py::test_normal_or_boundary_value_produces_no_alert[limite-basse-humidite-air] PASSED [ 98%]
+tests/integration/test_pipeline.py::test_normal_or_boundary_value_produces_no_alert[limite-haute-humidite-sol] PASSED [100%]
+
+====================== 54 passed, 2 deselected in 44.77s ======================
