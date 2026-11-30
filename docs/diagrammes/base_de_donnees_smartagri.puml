@@ -1,0 +1,89 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #444444
+hide circle
+skinparam linetype ortho
+
+title Schema des bases de donnees - SmartAgri Monitor (1 instance PostgreSQL, 3 bases)
+
+package "collection_db" #E1F5EE {
+  entity plots {
+    * id : serial <<PK>>
+    --
+    name
+    location
+    crop_type
+    created_at
+  }
+  entity sensors {
+    * id : serial <<PK>>
+    --
+    plot_id <<FK>>
+    type : TEMPERATURE | AIR_HUMIDITY | SOIL_MOISTURE
+    is_simulated
+  }
+  entity measurements {
+    * id : bigserial <<PK>>
+    --
+    sensor_id <<FK>>
+    value : double
+    unit
+    timestamp : timestamptz
+    --
+    idx (sensor_id, timestamp DESC)
+    idx (sensor_id, id DESC)
+  }
+}
+
+package "analysis_db" #EEEDFE {
+  entity thresholds {
+    * id : serial <<PK>>
+    --
+    sensor_type
+    min_value
+    max_value
+    severity : WARNING | CRITICAL
+    plot_id : nullable (null = seuil global)
+  }
+  entity analysis_state {
+    * id = 1 : une seule ligne
+    --
+    last_measurement_id : curseur
+    updated_at
+  }
+}
+
+package "alert_db" #FFF3D6 {
+  entity alerts {
+    * id : serial <<PK>>
+    --
+    plot_id
+    sensor_id
+    threshold_id
+    measurement_id : bigint <<UNIQUE>>
+    measurement_value
+    severity : WARNING | CRITICAL
+    message
+    status : OPEN | RESOLVED
+    created_at
+    resolved_at : nullable
+  }
+}
+
+plots ||--o{ sensors : cle etrangere
+sensors ||--o{ measurements : cle etrangere
+
+alerts }o..o| measurements : measurement_id (reference par ID)
+alerts }o..o| sensors : sensor_id (reference par ID)
+alerts }o..o| thresholds : threshold_id (reference par ID)
+analysis_state ..> measurements : last_measurement_id
+
+note bottom of alerts
+  Pointilles = references par ID entre bases,
+  sans cle etrangere SQL.
+  measurement_id UNIQUE = idempotence.
+end note
+@enduml
