@@ -25,6 +25,8 @@ CREATE TABLE measurements (
 );
 
 CREATE INDEX idx_measurements_sensor_time ON measurements (sensor_id, timestamp DESC);
+-- Derniere mesure par capteur (GET /measurements/latest) : lecture par index, sans trier la table
+CREATE INDEX idx_measurements_sensor_id_id ON measurements (sensor_id, id DESC);
 CREATE INDEX idx_sensors_plot ON sensors (plot_id);
 
 -- Donnees de test (SIMULEES)
