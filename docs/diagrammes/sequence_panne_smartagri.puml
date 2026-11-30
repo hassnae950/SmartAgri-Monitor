@@ -1,0 +1,68 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #444444
+skinparam sequence {
+  ParticipantBackgroundColor #E1F5EE
+  ParticipantBorderColor #0F6E56
+  LifeLineBorderColor #888888
+}
+
+title Sequence - Panne de l'Alert Service (anomalie 55 C, mesure id 5257)
+
+participant "Sensor Simulator" as SIM
+participant "Data Collection" as COLL
+participant "Analysis" as ANA
+participant "Alert Service" as ALERT
+
+== 1. Fonctionnement normal ==
+SIM -> COLL : POST /measurements
+COLL --> SIM : 201
+ANA -> COLL : GET /measurements?since_id=5256
+COLL --> ANA : nouvelles mesures
+
+== 2. Panne : docker compose stop alert-service ==
+note over ALERT #FFD6D6 : Alert Service arrete
+
+SIM -> COLL : POST /measurements (55 C)
+COLL --> SIM : 201 (stockee, id 5257)
+ANA -> COLL : GET /measurements?since_id=5256
+COLL --> ANA : mesure 5257 (55 C)
+ANA -> ANA : 55 > 40 : anomalie CRITICAL
+ANA -> ALERT : POST /alerts (measurement_id = 5257)
+ALERT -[#red]-> ANA : injoignable
+note over ANA
+  Le curseur n'avance pas :
+  il reste a 5256 (juste avant la mesure fautive).
+  /status : alert_up = false
+end note
+
+loop toutes les 5 s pendant la panne
+  SIM -> COLL : POST /measurements
+  COLL --> SIM : 201
+  ANA -> ALERT : POST /alerts (nouvel essai)
+  ALERT -[#red]-> ANA : injoignable
+end
+
+note over COLL
+  Collection reste disponible :
+  aucune mesure n'est perdue.
+end note
+
+== 3. Reprise : docker compose start alert-service ==
+note over ALERT #D6F5E3 : Alert Service redemarre
+
+ANA -> COLL : GET /measurements?since_id=5256
+COLL --> ANA : mesures depuis 5257
+ANA -> ALERT : POST /alerts (measurement_id = 5257)
+ALERT --> ANA : 201 (alerte creee)
+ANA -> ANA : curseur avance a 5257 (enregistre dans analysis_db)
+
+note over ANA, ALERT
+  Si le meme envoi est repete, measurement_id UNIQUE
+  fait renvoyer l'alerte existante (200) : pas de doublon.
+  Resultat : une seule alerte pour cette anomalie.
+end note
+@enduml
