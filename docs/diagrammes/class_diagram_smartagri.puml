@@ -1,0 +1,118 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #E1F5EE
+  BorderColor #0F6E56
+}
+skinparam enum {
+  BackgroundColor #EEEDFE
+  BorderColor #534AB7
+}
+skinparam package {
+  BorderColor #888888
+  FontStyle bold
+}
+
+title Diagramme de classes – SmartAgri Monitor
+
+package "Data Collection Service  (collection_db)" {
+  class Plot {
+    +id : int
+    +name : string
+    +location : string
+    +crop_type : string
+    +created_at : datetime
+  }
+
+  class Sensor {
+    +id : int
+    +plot_id : int
+    +type : SensorType
+    +is_simulated : bool
+  }
+
+  class Measurement {
+    +id : int
+    +sensor_id : int
+    +value : float
+    +unit : string
+    +timestamp : datetime
+  }
+
+  enum SensorType {
+    TEMPERATURE
+    AIR_HUMIDITY
+    SOIL_MOISTURE
+  }
+}
+
+package "Analysis Service  (analysis_db)" {
+  class Threshold {
+    +id : int
+    +sensor_type : SensorType
+    +min_value : float
+    +max_value : float
+    +severity : Severity
+    +plot_id : int  [optionnel]
+  }
+
+  class AnalysisState {
+    +id : int
+    +last_measurement_id : int
+    +updated_at : datetime
+  }
+}
+
+package "Alert Service  (alert_db)" {
+  class Alert {
+    +id : int
+    +plot_id : int
+    +sensor_id : int
+    +threshold_id : int
+    +measurement_id : int  [unique]
+    +measurement_value : float
+    +severity : Severity
+    +message : string
+    +status : AlertStatus
+    +created_at : datetime
+    +resolved_at : datetime  [optionnel]
+  }
+
+  enum Severity {
+    WARNING
+    CRITICAL
+  }
+
+  enum AlertStatus {
+    OPEN
+    RESOLVED
+  }
+}
+
+' --- Relations a l'interieur d'un service (cle etrangere reelle) ---
+Plot "1" *-- "0..*" Sensor : possede
+Sensor "1" *-- "0..*" Measurement : produit
+Sensor ..> SensorType
+
+' --- Relations entre services (references par ID, pas de cle etrangere) ---
+Threshold ..> SensorType : sensor_type
+Threshold ..> Severity
+Alert ..> Severity
+Alert ..> AlertStatus
+Alert "0..*" ..> "1" Threshold : threshold_id
+Alert "0..*" ..> "1" Sensor : sensor_id
+Alert "0..*" ..> "1" Plot : plot_id
+Threshold "0..*" ..> "0..1" Plot : plot_id
+
+note bottom of Alert
+  Les liens en pointilles entre services
+  sont des references par ID seulement.
+  Pas de cle etrangere SQL entre deux bases.
+end note
+
+@enduml

@@ -1,0 +1,110 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam ArrowColor #444444
+skinparam ActorBorderColor #333333
+skinparam usecase {
+  BackgroundColor #E1F5EE
+  BorderColor #0F6E56
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #888888
+}
+
+title Diagramme de cas d'utilisation – SmartAgri Monitor
+
+actor "Agriculteur" as Farmer
+actor "Administrateur" as Admin
+actor "Simulateur\nde capteurs" as Sim
+actor "Service\nd'analyse" as Ana
+
+Admin -|> Farmer
+
+rectangle "SmartAgri Monitor" {
+
+  rectangle "Dashboard (React)" as DASH {
+    usecase (Consulter le dashboard) as UC01
+    usecase (Voir les parcelles\net leurs capteurs) as UC02
+    usecase (Voir les dernières mesures) as UC03
+    usecase (Voir l'historique\ndes mesures) as UC04
+    usecase (Voir statistiques\net graphiques) as UC05
+    usecase (Consulter l'état\ndes services) as UC06
+  }
+
+  rectangle "Data Collection Service" as COLL {
+    usecase (Gérer les parcelles) as UC07
+    usecase (Gérer les capteurs) as UC08
+    usecase (Recevoir une mesure) as UC09
+    usecase (Valider la mesure) as UC10
+    usecase (Stocker la mesure) as UC11
+    usecase (Rejeter une mesure\ninvalide) as UC12
+    usecase (Fournir les mesures\nsur demande) as UC13
+  }
+
+  rectangle "Sensor Simulator" as SIMU {
+    usecase (Générer des mesures\nsimulées) as UC14
+    usecase (Envoyer une mesure) as UC15
+    usecase (Réessayer si Collection\nest indisponible) as UC16
+  }
+
+  rectangle "Analysis Service" as ANAL {
+    usecase (Récupérer les nouvelles\nmesures) as UC17
+    usecase (Comparer aux seuils) as UC18
+    usecase (Détecter une anomalie) as UC19
+    usecase (Configurer les seuils) as UC20
+    usecase (Rattraper les mesures\nmanquées après panne) as UC21
+    usecase (Signaler l'anomalie\nau service d'alerte) as UC22
+    usecase (Réessayer si Alert\nest indisponible) as UC23
+  }
+
+  rectangle "Alert Service" as ALRT {
+    usecase (Créer une alerte) as UC24
+    usecase (Consulter les alertes) as UC25
+    usecase (Filtrer les alertes) as UC26
+    usecase (Résoudre une alerte) as UC27
+  }
+}
+
+' --- Acteurs ---
+Farmer --> UC01
+Farmer --> UC02
+Farmer --> UC04
+Farmer --> UC05
+Farmer --> UC25
+Farmer --> UC27
+
+Admin --> UC06
+Admin --> UC07
+Admin --> UC08
+Admin --> UC20
+
+Sim --> UC14
+Sim --> UC15
+
+Ana --> UC17
+Ana --> UC19
+
+' --- include ---
+UC01 ..> UC03 : <<include>>
+UC09 ..> UC10 : <<include>>
+UC09 ..> UC11 : <<include>>
+UC15 ..> UC09 : <<include>>
+UC14 ..> UC15 : <<include>>
+UC17 ..> UC13 : <<include>>
+UC19 ..> UC18 : <<include>>
+UC19 ..> UC22 : <<include>>
+UC22 ..> UC24 : <<include>>
+
+' --- extend ---
+UC12 ..> UC10 : <<extend>>
+UC16 ..> UC15 : <<extend>>
+UC21 ..> UC17 : <<extend>>
+UC23 ..> UC22 : <<extend>>
+UC26 ..> UC25 : <<extend>>
+
+@enduml
