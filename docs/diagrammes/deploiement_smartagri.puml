@@ -1,0 +1,73 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #444444
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #888888
+}
+skinparam component {
+  BackgroundColor #E1F5EE
+  BorderColor #0F6E56
+}
+skinparam database {
+  BackgroundColor #EEEDFE
+  BorderColor #534AB7
+}
+
+title Deploiement - SmartAgri Monitor (docker compose up -d)
+
+node "PC de l'utilisateur (Windows 11)" {
+  artifact "Navigateur\nhttp://localhost:3000" as BROWSER
+  artifact ".env\n(identifiants, ports - non versionne)" as ENV
+
+  node "Docker Desktop (WSL 2) - reseau interne Compose" {
+
+    node "smartagri-frontend" as N1 {
+      component "nginx + build React\n(port 80)" as C1
+    }
+    node "smartagri-data-collection" as N2 {
+      component "FastAPI + uvicorn\n(port 8000)" as C2
+    }
+    node "smartagri-analysis" as N3 {
+      component "FastAPI + boucle de fond\n(port 8000)" as C3
+    }
+    node "smartagri-alert" as N4 {
+      component "FastAPI + uvicorn\n(port 8000)" as C4
+    }
+    node "smartagri-simulator" as N5 {
+      component "simulator.py\n(9 capteurs)" as C5
+    }
+    node "smartagri-postgres" as N6 {
+      database "PostgreSQL 16\ncollection_db / analysis_db / alert_db\n(port 5432)" as C6
+    }
+
+    database "Volume pgdata\n(donnees conservees)" as VOL
+  }
+}
+
+BROWSER --> C1 : hote 3000 -> 80
+BROWSER ..> C2 : hote 8001 -> 8000
+BROWSER ..> C3 : hote 8002 -> 8000
+BROWSER ..> C4 : hote 8003 -> 8000
+
+C5 --> C2 : POST /measurements
+C3 --> C2 : GET /measurements?since_id=N
+C3 --> C4 : POST /alerts
+C2 --> C6 : SQL
+C3 --> C6 : SQL
+C4 --> C6 : SQL
+C6 --> VOL
+
+ENV ..> N6 : POSTGRES_USER / PASSWORD
+ENV ..> N2 : variables de config
+
+note bottom of N6
+  Healthcheck : pg_isready -h 127.0.0.1
+  Port hote 5433 -> 5432
+  Les scripts database/init/*.sql ne s'executent
+  qu'a la creation du volume.
+end note
+@enduml
