@@ -236,7 +236,26 @@ leur version automatisée correspond aux tests de panne ci-dessus.
 
 ### Test de charge
 
-À compléter (test de charge sur `POST /measurements`).
+Le script `tests/load/loadtest.py` envoie des requêtes simultanées à Data Collection (1, 5, 10, 20 puis 50 clients,
+30 s par palier) et mesure le débit, les latences p50 / p95 / p99, les erreurs et le retard d'Analysis.
+Le simulateur doit être arrêté pendant la mesure (valeurs normales, aucune alerte déclenchée).
+
+    docker compose stop sensor-simulator
+    python tests\load\loadtest.py                      (écriture : POST /measurements)
+    python tests\load\loadtest.py --endpoint latest    (lecture : GET /measurements/latest)
+    python tests\load\plot_results.py                  (graphes 1 à 3)
+    python tests\load\plot_comparison.py               (graphes avant / après)
+    docker compose start sensor-simulator
+
+Résultats principaux (0 erreur à tous les paliers) :
+
+| Cible | Constat |
+|---|---|
+| `POST /measurements` | Le débit plafonne autour de 60 à 75 req/s dès 5 à 10 clients ; la latence augmente ensuite (saturation sans erreur). L'index `(sensor_id, id DESC)` n'a pas de coût mesurable. |
+| `GET /measurements/latest` | La requête triait toute la table (212 à 262 ms pour ~76 000 mesures). Réécrite en « une dernière mesure par capteur » : 1,2 ms dans PostgreSQL, et de bout en bout le débit maximal passe de 34,5 à 98,1 req/s (x2,8), le p95 à 50 clients de 2734 à 1017 ms. |
+
+Le goulot s'est déplacé de la base vers le service Python. Méthode, tableaux complets, graphes et limites de la mesure :
+[docs/resultats/test-de-charge.md](docs/resultats/test-de-charge.md).
 
 ## Limites connues
 
