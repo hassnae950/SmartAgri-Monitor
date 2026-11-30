@@ -19,7 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import OperationalError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from . import models, schemas
 from .database import get_db
@@ -231,12 +231,25 @@ def list_measurements(
 
 @app.get("/measurements/latest", response_model=list[schemas.MeasurementOut], tags=["Measurements"])
 def latest_measurements(plot_id: int | None = None, db: Session = Depends(get_db)):
-    """Derniere mesure de chaque capteur (pour l'affichage temps reel du dashboard)."""
+    """Derniere mesure de chaque capteur (pour l'affichage temps reel du dashboard).
+
+    Pour chaque capteur, on cherche SA derniere mesure (LIMIT 1) au lieu de trier toute
+    la table : le cout ne depend plus du nombre de mesures stockees.
+    """
+    m2 = aliased(models.Measurement)
+    latest_id = (
+        select(m2.id)
+        .where(m2.sensor_id == models.Sensor.id)
+        .order_by(m2.id.desc())
+        .limit(1)
+        .correlate(models.Sensor)
+        .scalar_subquery()
+    )
     q = (
         select(models.Measurement, models.Sensor.plot_id, models.Sensor.type)
-        .join(models.Sensor, models.Sensor.id == models.Measurement.sensor_id)
-        .distinct(models.Measurement.sensor_id)
-        .order_by(models.Measurement.sensor_id, models.Measurement.id.desc())
+        .select_from(models.Sensor)
+        .join(models.Measurement, models.Measurement.id == latest_id)
+        .order_by(models.Sensor.id)
     )
     if plot_id is not None:
         q = q.where(models.Sensor.plot_id == plot_id)
