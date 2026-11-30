@@ -1,0 +1,52 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #444444
+skinparam component {
+  BackgroundColor #E1F5EE
+  BorderColor #0F6E56
+}
+skinparam database {
+  BackgroundColor #EEEDFE
+  BorderColor #534AB7
+}
+
+title Architecture - SmartAgri Monitor
+
+actor "Agriculteur\n(navigateur)" as User
+
+node "Docker Compose (reseau interne)" {
+  component "Sensor Simulator\n(9 capteurs, toutes les 5 s)" as SIM
+  component "Dashboard React\n(nginx :3000)" as DASH
+  component "Data Collection\n(FastAPI :8001)" as COLL
+  component "Analysis\n(FastAPI :8002)" as ANA
+  component "Alert\n(FastAPI :8003)" as ALERT
+
+  database "PostgreSQL :5433\n(une instance, 3 bases)" as PG {
+    database "collection_db" as DB1
+    database "analysis_db\n(seuils + curseur)" as DB2
+    database "alert_db" as DB3
+  }
+}
+
+User --> DASH : HTTP
+DASH --> COLL : REST (polling 5 s)
+DASH --> ANA : REST
+DASH --> ALERT : REST
+
+SIM --> COLL : POST /measurements
+ANA --> COLL : GET /measurements?since_id=N
+ANA --> ALERT : POST /alerts
+
+COLL --> DB1
+ANA --> DB2
+ALERT --> DB3
+
+note bottom of PG
+  Chaque service n'accede qu'a sa propre base.
+  Pas de cle etrangere entre bases :
+  les echanges passent uniquement par les API REST.
+end note
+@enduml
